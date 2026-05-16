@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SQL Query Diagrams – Music Playlist DB</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; background: #f7f6f3; padding: 40px 20px; color: #37352f; }
+  .page { max-width: 900px; margin: 0 auto; }
+  h1 { font-size: 28px; font-weight: 700; color: #1f4e79; margin-bottom: 6px; }
+  .subtitle { font-size: 14px; color: #787774; margin-bottom: 40px; }
+  .query-block { background: #fff; border-radius: 8px; border: 1px solid #e3e2e0; margin-bottom: 28px; overflow: hidden; }
+  .query-header { background: #d6e4f0; padding: 14px 20px; display: flex; align-items: center; gap: 12px; }
+  .query-num { font-size: 12px; font-weight: 600; color: #1f4e79; background: #1f4e79; color: #fff; border-radius: 12px; padding: 2px 10px; }
+  .query-title { font-size: 15px; font-weight: 600; color: #1f4e79; }
+  .badges { display: flex; gap: 6px; flex-wrap: wrap; margin-left: auto; }
+  .badge { font-size: 11px; font-weight: 600; padding: 3px 9px; border-radius: 4px; }
+  .badge-join  { background: #daeef3; color: #1f4e79; }
+  .badge-agg   { background: #fff2cc; color: #7f6000; }
+  .badge-sort  { background: #e2efda; color: #375623; }
+  .badge-junc  { background: #fff2cc; color: #7f6000; }
+  .query-body { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 0; }
+  .col { padding: 18px 20px; border-right: 1px solid #e3e2e0; }
+  .col:last-child { border-right: none; }
+  .col-label { font-size: 11px; font-weight: 600; color: #9b9a97; text-transform: uppercase; letter-spacing: .06em; margin-bottom: 12px; }
+
+  /* Join flow */
+  .join-flow { margin-bottom: 14px; }
+  .join-step { display: flex; align-items: center; gap: 0; margin-bottom: 8px; flex-wrap: wrap; }
+  .table-tag { font-family: "SF Mono", "Fira Code", monospace; font-size: 12px; font-weight: 600; background: #e8f0fb; color: #1f4e79; padding: 3px 8px; border-radius: 4px; white-space: nowrap; }
+  .arrow-label { font-size: 11px; color: #9b9a97; padding: 0 6px; white-space: nowrap; }
+  .join-note { font-size: 12px; color: #787774; font-style: italic; line-height: 1.5; margin-top: 10px; border-left: 3px solid #2e75b6; padding-left: 10px; }
+
+  /* SQL */
+  pre { background: #f7f6f3; border-radius: 6px; padding: 12px 14px; font-family: "SF Mono", "Fira Code", "Courier New", monospace; font-size: 12.5px; line-height: 1.7; overflow-x: auto; border: 1px solid #e3e2e0; }
+  .kw { color: #2e75b6; font-weight: 700; }
+
+  /* Results table */
+  .result-tbl { width: 100%; border-collapse: collapse; font-size: 12px; margin-top: 0; }
+  .result-tbl th { background: #d6e4f0; color: #1f4e79; font-weight: 600; padding: 6px 8px; text-align: left; border: 1px solid #c8daea; }
+  .result-tbl td { padding: 5px 8px; border: 1px solid #e3e2e0; color: #37352f; }
+  .result-tbl tr:nth-child(even) td { background: #f7f6f3; }
+  .callout { margin-top: 12px; background: #eef4fb; border-radius: 6px; padding: 10px 12px; border-left: 3px solid #2e75b6; }
+  .callout-title { font-size: 12px; font-weight: 600; color: #1f4e79; margin-bottom: 4px; }
+  .callout-text { font-size: 12px; color: #555; line-height: 1.5; }
+
+  /* Print / copy helpers */
+  .copy-hint { font-size: 12px; color: #9b9a97; margin-bottom: 24px; }
+  @media print {
+    body { background: white; padding: 0; }
+    .query-block { break-inside: avoid; border: 1px solid #ccc; }
+  }
+  @media (max-width: 680px) {
+    .query-body { grid-template-columns: 1fr; }
+    .col { border-right: none; border-bottom: 1px solid #e3e2e0; }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <h1>SQL Query Diagrams</h1>
+  <p class="subtitle">Music Playlist Management System — An Hsiu Hsueh (Astrid) | ISM6359 Data Mining</p>
+  <p class="copy-hint">💡 To paste into Notion: open this file in a browser → Select All (Ctrl/Cmd+A) → Copy → paste into a Notion page.</p>
+
+  <!-- ── Query 1 ──────────────────────────────────────────────────────────── -->
+  <div class="query-block">
+    <div class="query-header">
+      <span class="query-num">Q1</span>
+      <span class="query-title">Songs by Genre</span>
+      <div class="badges">
+        <span class="badge badge-join">INNER JOIN</span>
+        <span class="badge badge-sort">ORDER BY</span>
+      </div>
+    </div>
+    <div class="query-body">
+
+      <div class="col">
+        <div class="col-label">How the join works</div>
+        <div class="join-flow">
+          <div class="join-step">
+            <span class="table-tag">Songs (s)</span>
+            <span class="arrow-label">──GenreID──▶</span>
+            <span class="table-tag">Genres (g)</span>
+          </div>
+        </div>
+        <div class="join-note">
+          <strong>Songs.GenreID</strong> matches <strong>Genres.GenreID</strong>.<br><br>
+          Only songs that have a recognized genre are returned. Each song row is extended with the genre name from the Genres table.<br><br>
+          Result sorted A→Z by Genre, then by Artist within each genre.
+        </div>
+      </div>
+
+      <div class="col">
+        <div class="col-label">SQL</div>
+        <pre><span class="kw">SELECT</span> s.SongTitle, s.Artist, g.Genre
+<span class="kw">FROM</span> Songs s
+<span class="kw">INNER JOIN</span> Genres g
+  <span class="kw">ON</span> s.GenreID = g.GenreID
+<span class="kw">ORDER BY</span> g.Genre, s.Artist;</pre>
+        <div style="margin-top:10px;display:flex;gap:6px;flex-wrap:wrap">
+          <span class="badge badge-join">INNER JOIN — links 2 tables</span>
+          <span class="badge badge-sort">ORDER BY — sorts output</span>
+        </div>
+      </div>
+
+      <div class="col">
+        <div class="col-label">Sample results</div>
+        <table class="result-tbl">
+          <tr><th>SongTitle</th><th>Artist</th><th>Genre</th></tr>
+          <tr><td>Work It</td><td>Missy Elliott</td><td>Hip-Hop</td></tr>
+          <tr><td>In Da Club</td><td>50 Cent</td><td>Hip-Hop</td></tr>
+          <tr><td>Closer</td><td>Ne-Yo</td><td>R&amp;B</td></tr>
+          <tr><td>Umbrella</td><td>Rihanna</td><td>R&amp;B</td></tr>
+          <tr><td>Titanium</td><td>David Guetta</td><td>Electronic</td></tr>
+        </table>
+        <div class="callout">
+          <div class="callout-title">Why INNER JOIN?</div>
+          <div class="callout-text">Only songs with a matching GenreID in the Genres table are returned. Songs without a genre are excluded from results.</div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ── Query 2 ──────────────────────────────────────────────────────────── -->
+  <div class="query-block">
+    <div class="query-header">
+      <span class="query-num">Q2</span>
+      <span class="query-title">Playlist Track Count</span>
+      <div class="badges">
+        <span class="badge badge-join">INNER JOIN</span>
+        <span class="badge badge-agg">COUNT + GROUP BY</span>
+        <span class="badge badge-sort">ORDER BY DESC</span>
+      </div>
+    </div>
+    <div class="query-body">
+
+      <div class="col">
+        <div class="col-label">How the join + aggregation works</div>
+        <div class="join-flow">
+          <div class="join-step">
+            <span class="table-tag">Playlists (p)</span>
+            <span class="arrow-label">──PlaylistID──▶</span>
+            <span class="table-tag">Tracks (t)</span>
+          </div>
+          <div class="join-step" style="margin-top:6px;padding-left:20px;color:#9b9a97;font-size:12px">
+            ↓ GROUP BY PlaylistName
+          </div>
+          <div class="join-step" style="margin-top:4px;padding-left:20px;color:#9b9a97;font-size:12px">
+            ↓ COUNT(SongID) per group
+          </div>
+          <div class="join-step" style="margin-top:4px;padding-left:20px;color:#9b9a97;font-size:12px">
+            ↓ ORDER BY total DESC
+          </div>
+        </div>
+        <div class="join-note">
+          After the JOIN there is one row per track. GROUP BY collapses all track rows into one per playlist, then COUNT() tallies them. DESC puts the biggest playlists first.
+        </div>
+      </div>
+
+      <div class="col">
+        <div class="col-label">SQL</div>
+        <pre><span class="kw">SELECT</span> p.PlaylistName,
+       <span class="kw">COUNT</span>(t.SongID) <span class="kw">AS</span> TotalTracks
+<span class="kw">FROM</span> Playlists p
+<span class="kw">INNER JOIN</span> Tracks t
+  <span class="kw">ON</span> p.PlaylistID = t.PlaylistID
+<span class="kw">GROUP BY</span> p.PlaylistName
+<span class="kw">ORDER BY</span> TotalTracks <span class="kw">DESC</span>;</pre>
+        <div style="margin-top:10px;display:flex;gap:6px;flex-wrap:wrap">
+          <span class="badge badge-join">JOIN — links tables</span>
+          <span class="badge badge-agg">GROUP BY — collapses rows</span>
+          <span class="badge badge-agg">COUNT — tallies songs</span>
+        </div>
+      </div>
+
+      <div class="col">
+        <div class="col-label">Sample results</div>
+        <table class="result-tbl">
+          <tr><th>PlaylistName</th><th>TotalTracks</th></tr>
+          <tr><td>Party Hits 2000s</td><td>24</td></tr>
+          <tr><td>Gen Y Anthems</td><td>18</td></tr>
+          <tr><td>Late Night R&amp;B</td><td>15</td></tr>
+          <tr><td>Throwback 2010s</td><td>12</td></tr>
+          <tr><td>Electronic Vibes</td><td>9</td></tr>
+        </table>
+        <div class="callout">
+          <div class="callout-title">Why GROUP BY?</div>
+          <div class="callout-text">Without GROUP BY, COUNT() would give one total for the entire table. GROUP BY tells SQL to count separately for each unique PlaylistName.</div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ── Query 3 ──────────────────────────────────────────────────────────── -->
+  <div class="query-block">
+    <div class="query-header">
+      <span class="query-num">Q3</span>
+      <span class="query-title">Songs by Party Type</span>
+      <div class="badges">
+        <span class="badge badge-join">2× INNER JOIN</span>
+        <span class="badge badge-junc">Junction table</span>
+        <span class="badge badge-sort">ORDER BY</span>
+      </div>
+    </div>
+    <div class="query-body">
+
+      <div class="col">
+        <div class="col-label">How the double join works</div>
+        <div class="join-flow">
+          <div class="join-step">
+            <span class="table-tag">Songs (s)</span>
+          </div>
+          <div style="padding-left:16px;color:#9b9a97;font-size:12px;margin:4px 0">↓ JOIN on SongID</div>
+          <div class="join-step">
+            <span class="table-tag" style="background:#fff2cc;color:#7f6000">PartyTypeSongs (pts)</span>
+          </div>
+          <div style="padding-left:16px;color:#9b9a97;font-size:12px;margin:4px 0">↓ JOIN on PartyTypeID</div>
+          <div class="join-step">
+            <span class="table-tag" style="background:#e2efda;color:#375623">PartyTypes (pt)</span>
+          </div>
+        </div>
+        <div class="join-note">
+          Songs ↔ PartyTypes is a <strong>many-to-many</strong> relationship. The junction table <strong>PartyTypeSongs</strong> sits in between — you hop across it in two JOINs: Songs → PartyTypeSongs → PartyTypes.
+        </div>
+      </div>
+
+      <div class="col">
+        <div class="col-label">SQL</div>
+        <pre><span class="kw">SELECT</span> s.SongTitle, s.Artist,
+       pt.PartyType
+<span class="kw">FROM</span> Songs s
+<span class="kw">INNER JOIN</span> PartyTypeSongs pts
+  <span class="kw">ON</span> s.SongID = pts.SongID
+<span class="kw">INNER JOIN</span> PartyTypes pt
+  <span class="kw">ON</span> pts.PartyTypeID = pt.PartyTypeID
+<span class="kw">ORDER BY</span> pt.PartyType, s.Artist;</pre>
+        <div style="margin-top:10px;display:flex;gap:6px;flex-wrap:wrap">
+          <span class="badge badge-join">JOIN 1 — Songs → junction</span>
+          <span class="badge badge-join">JOIN 2 — junction → PartyTypes</span>
+        </div>
+      </div>
+
+      <div class="col">
+        <div class="col-label">Sample results</div>
+        <table class="result-tbl">
+          <tr><th>SongTitle</th><th>Artist</th><th>PartyType</th></tr>
+          <tr><td>Baby One More Time</td><td>Britney Spears</td><td>Gen Y</td></tr>
+          <tr><td>In Da Club</td><td>50 Cent</td><td>Gen Y</td></tr>
+          <tr><td>Blinding Lights</td><td>The Weeknd</td><td>Gen Z</td></tr>
+          <tr><td>Levitating</td><td>Dua Lipa</td><td>Gen Z</td></tr>
+          <tr><td>Espresso</td><td>S. Carpenter</td><td>Gen Alpha</td></tr>
+        </table>
+        <div class="callout">
+          <div class="callout-title">Why two JOINs?</div>
+          <div class="callout-text">Because Songs and PartyTypes are many-to-many, they can't be linked directly. You must go through the junction table in two steps.</div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+</div>
+</body>
+</html>
